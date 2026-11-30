@@ -9,8 +9,8 @@
         "com.dropbox.Client"
         "md.obsidian.Obsidian"
         "org.prismlauncher.PrismLauncher"
-				"com.valvesoftware.Steam"
-				"org.kde.isoimagewriter"
+        "com.valvesoftware.Steam"
+        "org.kde.isoimagewriter"
       ];
       update.auto = {
         enable = true;
@@ -19,5 +19,3 @@
     };
   };
 }
-
-

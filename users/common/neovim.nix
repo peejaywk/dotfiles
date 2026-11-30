@@ -1,11 +1,16 @@
-{ config, pkgs, inputs, ... }:
 {
-  programs.neovim = 
-  let 
-    toLua = str: "lua << EOF\n${str}\nEOF\n";
-    toLuaFile = file: "lua << EOF\n${builtins.readFile file}\nEOF\n";
-  in {
+  config,
+  pkgs,
+  inputs,
+  ...
+}:
+{
+  programs.neovim = {
     enable = true;
+
+    # New 26.05 defaults, set explicitly: no Ruby or Python providers.
+    withRuby = false;
+    withPython3 = false;
 
     viAlias = true;
     vimAlias = true;
@@ -24,22 +29,25 @@
 
       #{
       #  plugin = nvim-lspconfig;
-      #  config = toLuaFile ./nvim/plugin/lsp.lua;
+      #  type = "lua";
+      #  config = builtins.readFile ./nvim/plugin/lsp.lua;
       #}
 
       {
         plugin = comment-nvim;
-        config = toLua "require(\"Comment\").setup()";
+        type = "lua";
+        config = "require(\"Comment\").setup()";
       }
 
       {
         plugin = gruvbox-nvim;
-        config = "colorscheme gruvbox";
+        type = "lua";
+        config = "vim.cmd.colorscheme(\"gruvbox\")";
       }
 
       vimwiki
     ];
-    extraLuaConfig = ''
+    initLua = ''
       ${builtins.readFile ./neovim/options.lua}
       ${builtins.readFile ./neovim/vimwiki.lua}
     '';

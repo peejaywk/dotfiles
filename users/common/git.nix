@@ -1,7 +1,9 @@
 { config, pkgs, ... }: {
   programs.git = {
     enable = true;
-    userEmail = "peejaywk@gmail.com";
-    userName = "peejaywk";
+    settings.user = {
+      email = "peejaywk@gmail.com";
+      name = "peejaywk";
+    };
   };
 }
