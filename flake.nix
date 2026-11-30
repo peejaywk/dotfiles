@@ -1,154 +1,84 @@
 {
   description = "Paul's NixOS Flake";
 
-  # This is the standard format for flake.nix.
-  # `inputs` are the dependencies of the flake,
-  # and `outputs` function will return all the build results of the flake.
-  # Each item in `inputs` will be passed as a parameter to
-  # the `outputs` function after being pulled and built.
   inputs = {
-    # There are many ways to reference flake inputs.
-    # The most widely used is `github:owner/name/reference`,
-    # which represents the GitHub repository URL + branch/commit-id/tag.
-
-    # Official NixOS package source
-    #nixpkgs.url = "https://flakehub.com/f/DeterminateSystems/nixpkgs-weekly/0";
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
-    # Unstable packages
     unstable.url = "github:nixos/nixpkgs/nixos-unstable";
+
     # Private Internet Access VPN
     pia.url = "git+https://git.sr.ht/~rprospero/nixos-pia?ref=development";
     pia.inputs.nixpkgs.follows = "nixpkgs";
-    # Secret management packages
-    sops-nix.url = "github:Mic92/sops-nix";
 
-    # home-manager, used for managing user configuration
+    # Secret management (not wired in yet; see the sops-nix follow-up)
+    sops-nix.url = "github:Mic92/sops-nix";
+    sops-nix.inputs.nixpkgs.follows = "nixpkgs";
+
     home-manager.url = "github:nix-community/home-manager/release-26.05";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
     # Manage flatpaks using Nix
-    nix-flatpak.url = "github:gmodena/nix-flatpak"; # Unstable branch
+    nix-flatpak.url = "github:gmodena/nix-flatpak";
 
-		# Firefox Addons
-		firefox-addons.url = "gitlab:rycee/nur-expressions?dir=pkgs/firefox-addons";
-		firefox-addons.inputs.nixpkgs.follows = "nixpkgs";
+    firefox-addons.url = "gitlab:rycee/nur-expressions?dir=pkgs/firefox-addons";
+    firefox-addons.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  # `outputs` are all the build result of the flake.
-  #
-  # A flake can have many use cases and different types of outputs.
-  # 
-  # parameters in function `outputs` are defined in `inputs` and
-  # can be referenced by their names. However, `self` is an exception,
-  # this special parameter points to the `outputs` itself(self-reference)
-  # 
-  # The `@` syntax here is used to alias the attribute set of the
-  # inputs's parameter, making it convenient to use inside the function.
-  outputs = { self, nixpkgs, unstable, home-manager, pia, nix-flatpak, ... }@inputs: 
+  outputs =
+    {
+      nixpkgs,
+      home-manager,
+      pia,
+      nix-flatpak,
+      ...
+    }@inputs:
     let
-      # System Settings
-      system = "x86_64-linux";
-      hostname = "homer";
-      profile = "laptop";
-
-      # User Settings
       username = "peejaywk";
-      name = "Paul";
-      email = "peejaywk@gmail.com";
-      dotfilesDir = "~/.dotfiles";
 
-      # Configure Packages
-      pkgs = import nixpkgs {
-        inherit system;
-        config = { allowUnfree = true; };
-      };
-
-      # Configure lib
-      lib = nixpkgs.lib;
-    
-    in {
+      # One NixOS system per host. `hostname` is the machine's real hostname,
+      # `dir` the folder under ./hosts. Both NixOS and Home Manager modules
+      # receive `inputs`, `hostname` and `username`.
+      mkHost =
+        {
+          hostname,
+          dir ? hostname,
+          extraModules ? [ ],
+        }:
+        nixpkgs.lib.nixosSystem {
+          specialArgs = { inherit inputs hostname username; };
+          modules = [
+            ./hosts/${dir}
+            { networking.hostName = hostname; }
+            home-manager.nixosModules.home-manager
+            {
+              home-manager = {
+                useGlobalPkgs = true;
+                useUserPackages = true;
+                users.${username} = import ./users/${username}/home.nix;
+                extraSpecialArgs = { inherit inputs hostname username; };
+                backupFileExtension = "backup";
+              };
+            }
+          ]
+          ++ extraModules;
+        };
+    in
+    {
       nixosConfigurations = {
-        "x220-laptop" = lib.nixosSystem {
-          inherit system;
-          modules = [
-            ./hosts/x220
-            home-manager.nixosModules.home-manager {
-            	home-manager.useGlobalPkgs = true;
-            	home-manager.useUserPackages = true;
-            	home-manager.users.peejaywk = import ./users/peejaywk/home.nix;
-	      			home-manager.extraSpecialArgs = { 
-								inherit inputs;
-								inherit hostname;
-							};
-	      			home-manager.backupFileExtension = "backup";
-            }
+        x220-laptop = mkHost {
+          hostname = "x220-laptop";
+          dir = "x220";
+          extraModules = [
             pia.nixosModule
-	    			nix-flatpak.nixosModules.nix-flatpak
-          ];
-          specialArgs = {
-            inherit username;
-            inherit name;
-            inherit hostname;
-          };
-        };
-        "homer" = lib.nixosSystem {
-          inherit system;
-          modules = [
-            ./hosts/homer
-            home-manager.nixosModules.home-manager {
-            	home-manager.useGlobalPkgs = true;
-            	home-manager.useUserPackages = true;
-            	home-manager.users.peejaywk = import ./users/peejaywk/home.nix;
-	      			home-manager.extraSpecialArgs = { 
-            		inherit inputs;
-              	inherit hostname; 
-            	};
-	      			home-manager.backupFileExtension = "backup";
-            }
-          ];
-          specialArgs = {
-            inherit username;
-            inherit name;
-            inherit hostname;
-          };
-        };
-        "nixos-desktop" = lib.nixosSystem {
-          inherit system;
-          modules = [
-            ./hosts/nixos-desktop
-            home-manager.nixosModules.home-manager {
-	      			home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.users.peejaywk = import ./users/peejaywk/home.nix;
-	      			home-manager.extraSpecialArgs = { 
-	        			inherit inputs;  
-	        			inherit hostname;
-	      			};
-	      			home-manager.backupFileExtension = "backup";
-            }
             nix-flatpak.nixosModules.nix-flatpak
           ];
-          specialArgs = {
-            inherit username;
-            inherit name;
-            inherit hostname;
-	    			inherit inputs;
-          };
+        };
+        homer = mkHost { hostname = "homer"; };
+        nixos-desktop = mkHost {
+          hostname = "nixos-desktop";
+          extraModules = [ nix-flatpak.nixosModules.nix-flatpak ];
         };
       };
-      homeConfigurations = {
-        user = home-manager.lib.homeManagerConfiguration {
-          inherit pkgs;
-          modules = [ (./. + "/profiles"+("/"+profile)+"/home.nix") ];
-          extraSpecialArgs = {
-            inherit username;
-            inherit name;
-            inherit hostname;
-            inherit profile;
-            inherit email;
-            inherit dotfilesDir;
-          };
-        };
-      };
+
+      formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt;
     };
 }

@@ -18,7 +18,7 @@
       fsType = "cifs";
       options = mount-options;
     };
-		fileSystems."home/peejaywk/Shared/data" = {
+		fileSystems."/home/peejaywk/Shared/data" = {
 			device = "//192.168.30.174/Data";
 			fsType = "cifs";
 			options = mount-options;
@@ -28,8 +28,4 @@
       fsType = "cifs";
       options = mount-options;
     };
-  services = {
-    rpcbind.enable = true;
-    nfs.server.enable = true;
-  };
 }
