@@ -5,49 +5,51 @@
   ...
 }:
 {
-  programs.neovim =
-    let
-      toLua = str: "lua << EOF\n${str}\nEOF\n";
-      toLuaFile = file: "lua << EOF\n${builtins.readFile file}\nEOF\n";
-    in
-    {
-      enable = true;
+  programs.neovim = {
+    enable = true;
 
-      viAlias = true;
-      vimAlias = true;
-      vimdiffAlias = true;
+    # New 26.05 defaults, set explicitly: no Ruby or Python providers.
+    withRuby = false;
+    withPython3 = false;
 
-      extraPackages = with pkgs; [
-        lua-language-server
+    viAlias = true;
+    vimAlias = true;
+    vimdiffAlias = true;
 
-        xclip
-        wl-clipboard
+    extraPackages = with pkgs; [
+      lua-language-server
 
-        vimwiki-markdown
-      ];
+      xclip
+      wl-clipboard
 
-      plugins = with pkgs.vimPlugins; [
+      vimwiki-markdown
+    ];
 
-        #{
-        #  plugin = nvim-lspconfig;
-        #  config = toLuaFile ./nvim/plugin/lsp.lua;
-        #}
+    plugins = with pkgs.vimPlugins; [
 
-        {
-          plugin = comment-nvim;
-          config = toLua "require(\"Comment\").setup()";
-        }
+      #{
+      #  plugin = nvim-lspconfig;
+      #  type = "lua";
+      #  config = builtins.readFile ./nvim/plugin/lsp.lua;
+      #}
 
-        {
-          plugin = gruvbox-nvim;
-          config = "colorscheme gruvbox";
-        }
+      {
+        plugin = comment-nvim;
+        type = "lua";
+        config = "require(\"Comment\").setup()";
+      }
 
-        vimwiki
-      ];
-      extraLuaConfig = ''
-        ${builtins.readFile ./neovim/options.lua}
-        ${builtins.readFile ./neovim/vimwiki.lua}
-      '';
-    };
+      {
+        plugin = gruvbox-nvim;
+        type = "lua";
+        config = "vim.cmd.colorscheme(\"gruvbox\")";
+      }
+
+      vimwiki
+    ];
+    initLua = ''
+      ${builtins.readFile ./neovim/options.lua}
+      ${builtins.readFile ./neovim/vimwiki.lua}
+    '';
+  };
 }
