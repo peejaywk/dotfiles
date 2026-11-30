@@ -5,10 +5,6 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
     unstable.url = "github:nixos/nixpkgs/nixos-unstable";
 
-    # Private Internet Access VPN
-    pia.url = "git+https://git.sr.ht/~rprospero/nixos-pia?ref=development";
-    pia.inputs.nixpkgs.follows = "nixpkgs";
-
     # Secret management (not wired in yet; see the sops-nix follow-up)
     sops-nix.url = "github:Mic92/sops-nix";
     sops-nix.inputs.nixpkgs.follows = "nixpkgs";
@@ -27,7 +23,6 @@
     {
       nixpkgs,
       home-manager,
-      pia,
       nix-flatpak,
       ...
     }@inputs:
@@ -67,10 +62,7 @@
         x220-laptop = mkHost {
           hostname = "x220-laptop";
           dir = "x220";
-          extraModules = [
-            pia.nixosModule
-            nix-flatpak.nixosModules.nix-flatpak
-          ];
+          extraModules = [ nix-flatpak.nixosModules.nix-flatpak ];
         };
         homer = mkHost { hostname = "homer"; };
         nixos-desktop = mkHost {

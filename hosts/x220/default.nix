@@ -26,13 +26,6 @@
     keyFile = "/crypto_keyfile.bin";
   };
 
-  # WARNING: nixos-pia writes these straight into the OpenVPN config in the
-  # world-readable Nix store, and this repo is public. Never put real
-  # credentials here; move them to sops-nix first.
-  services.pia.enable = true;
-  services.pia.authUserPass.username = "";
-  services.pia.authUserPass.password = "";
-
   # KDE Plasma 6.
   services.xserver.enable = true;
   services.displayManager.sddm.wayland.enable = true;

@@ -74,34 +74,12 @@
         "type": "github"
       }
     },
-    "pia": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1753974197,
-        "narHash": "sha256-BSzbeXNTkGxMB1jk9A4OqDVWG5HrDzYX3DfExGxeciA=",
-        "ref": "development",
-        "rev": "036e2895727ed7bb06b661749d7acba09e4b8b1e",
-        "revCount": 12,
-        "type": "git",
-        "url": "https://git.sr.ht/~rprospero/nixos-pia"
-      },
-      "original": {
-        "ref": "development",
-        "type": "git",
-        "url": "https://git.sr.ht/~rprospero/nixos-pia"
-      }
-    },
     "root": {
       "inputs": {
         "firefox-addons": "firefox-addons",
         "home-manager": "home-manager",
         "nix-flatpak": "nix-flatpak",
         "nixpkgs": "nixpkgs",
-        "pia": "pia",
         "sops-nix": "sops-nix",
         "unstable": "unstable"
       }
