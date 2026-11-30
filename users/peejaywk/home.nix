@@ -1,4 +1,11 @@
-{ config, pkgs, inputs, hostname, username, ... }:
+{
+  config,
+  pkgs,
+  inputs,
+  hostname,
+  username,
+  ...
+}:
 
 {
   # Home Manager needs a bit of information about you and the paths it should
@@ -15,16 +22,16 @@
   # release notes.
   home.stateVersion = "23.11"; # Please read the comment before changing.
 
-  imports = [ 
+  imports = [
     ../common/bash.nix
     ../common/tmux.nix
-    ../common/eza.nix 
+    ../common/eza.nix
     ../common/gpg.nix
     ../common/syncthing.nix
     ../common/atuin.nix
     ../common/git.nix
     ../common/neovim.nix
-		../common/firefox.nix
+    ../common/firefox.nix
   ];
 
   # The home.packages option allows you to install Nix packages into your

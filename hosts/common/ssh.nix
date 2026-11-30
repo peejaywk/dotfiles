@@ -9,4 +9,3 @@
     ./authorised_keys
   ];
 }
-

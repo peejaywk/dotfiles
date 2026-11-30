@@ -1,4 +1,10 @@
-{ config, pkgs, hostname, username, ... }:
+{
+  config,
+  pkgs,
+  hostname,
+  username,
+  ...
+}:
 let
   inherit (pkgs.stdenv) isLinux;
 in
