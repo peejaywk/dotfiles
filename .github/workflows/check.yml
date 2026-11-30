@@ -1,0 +1,36 @@
+name: nix flake check
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32.1.0
+      - name: Flake check (evaluates every host, builds nothing)
+        run: nix flake check --no-build --show-trace
+      - name: Evaluate each host
+        run: |
+          for h in homer x220-laptop nixos-desktop; do
+            echo "== $h"
+            nix eval --raw ".#nixosConfigurations.$h.config.system.build.toplevel.drvPath"
+            echo
+            echo -n "syncthing: "
+            nix eval --json ".#nixosConfigurations.$h.config.home-manager.users.peejaywk.services.syncthing.extraOptions"
+            echo
+          done
+
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32.1.0
+      - name: nixfmt --check
+        run: nix fmt -- --check $(git ls-files '*.nix')
